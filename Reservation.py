@@ -50,10 +50,14 @@ def make_reservation(user_id, train_number, class_type, date_of_journey, source,
     print("Reservation made successfully.")
 
 # Function to cancel a reservation
-def cancel_reservation(reservation_id):
-    c.execute('DELETE FROM reservations WHERE reservation_id = ?', (reservation_id,))
+def cancel_reservation(user_id, reservation_id):
+    # Only the user who made the reservation may cancel it.
+    c.execute('DELETE FROM reservations WHERE reservation_id = ? AND user_id = ?', (reservation_id, user_id))
     conn.commit()
-    print("Reservation cancelled successfully.")
+    if c.rowcount:
+        print("Reservation cancelled successfully.")
+    else:
+        print("No reservation with that ID was found for your account.")
 
 # Usage example
 def main():
@@ -78,20 +82,7 @@ def main():
             if user_id:
                 logged_in_menu(user_id)
 
-        elif choice == '3':
-            if user_id:
-                train_number = input("Enter train number: ")
-                class_type = input("Enter class type: ")
-                date_of_journey = input("Enter date of journey: ")
-                source = input("Enter source: ")
-                destination = input("Enter destination: ")
-                make_reservation(user_id, train_number, class_type, date_of_journey, source, destination)
-
-        elif choice == '4':
-            if user_id:
-                reservation_id = input("Enter reservation ID to cancel: ")
-                cancel_reservation(reservation_id)
-
+        # Reservations are made and cancelled from logged_in_menu() after logging in.
         elif choice == '5':
             break
 
@@ -117,7 +108,7 @@ def logged_in_menu(user_id):
 
         elif choice == '2':
             reservation_id = input("Enter reservation ID to cancel: ")
-            cancel_reservation(reservation_id)
+            cancel_reservation(user_id, reservation_id)
 
         elif choice == '3':
             break

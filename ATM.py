@@ -32,7 +32,23 @@ class TransactionHistory:
 class ATM:
     def __init__(self):
         self.users = []  # List to store user objects
-        self.transaction_history = TransactionHistory()
+        self.transaction_histories = {}  # user_id -> TransactionHistory (each user sees only their own)
+
+    def history_for(self, user):
+        return self.transaction_histories.setdefault(user.user_id, TransactionHistory())
+
+    @staticmethod
+    def read_amount(prompt):
+        """Ask for a positive amount; return None for invalid input."""
+        try:
+            amount = float(input(prompt))
+        except ValueError:
+            print("Please enter a valid number.")
+            return None
+        if amount <= 0:
+            print("Amount must be greater than zero.")
+            return None
+        return amount
 
     def add_user(self, user):
         self.users.append(user)
@@ -54,29 +70,36 @@ class ATM:
     def perform_transaction(self, user):
         choice = input("Enter your choice: ")
         if choice == '1':
-            self.transaction_history.display_history()
+            self.history_for(user).display_history()
         elif choice == '2':
-            amount = float(input("Enter the amount to withdraw: "))
+            amount = self.read_amount("Enter the amount to withdraw: ")
+            if amount is None:
+                return
             if amount <= user.balance:
                 user.balance -= amount
-                self.transaction_history.add_transaction(Transaction("Withdrawal", amount))
+                self.history_for(user).add_transaction(Transaction("Withdrawal", amount))
                 print("Withdrawal successful.")
             else:
                 print("Insufficient balance.")
         elif choice == '3':
-            amount = float(input("Enter the amount to deposit: "))
+            amount = self.read_amount("Enter the amount to deposit: ")
+            if amount is None:
+                return
             user.balance += amount
-            self.transaction_history.add_transaction(Transaction("Deposit", amount))
+            self.history_for(user).add_transaction(Transaction("Deposit", amount))
             print("Deposit successful.")
         elif choice == '4':
-            amount = float(input("Enter the amount to transfer: "))
+            amount = self.read_amount("Enter the amount to transfer: ")
+            if amount is None:
+                return
             if amount <= user.balance:
                 target_user_id = input("Enter the target user ID: ")
                 for target_user in self.users:
                     if target_user.user_id == target_user_id:
                         user.balance -= amount
                         target_user.balance += amount
-                        self.transaction_history.add_transaction(Transaction("Transfer", amount))
+                        self.history_for(user).add_transaction(Transaction("Transfer", amount))
+                        self.history_for(target_user).add_transaction(Transaction("Transfer received", amount))
                         print("Transfer successful.")
                         break
                 else:

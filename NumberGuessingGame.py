@@ -14,7 +14,11 @@ for i in range(num_rounds):
     num_guesses = 0
     print("Round", i+1, "starts now!")
     while num_guesses < max_guesses:
-        guess = int(input("Guess a number between 1 and 100: "))
+        try:
+            guess = int(input("Guess a number between 1 and 100: "))
+        except ValueError:
+            print("Please enter a whole number.")
+            continue
         num_guesses += 1
         if guess == secret_number:
             print("Congratulations! You guessed the secret number in", num_guesses, "guesses!")
