@@ -75,7 +75,7 @@ def select_answers():
         for option in question["options"]:
             print(option)
         answer = input("Enter your answer (A, B, C, D): ")
-        selected_answers[qid] = answer
+        selected_answers[qid] = answer.strip().upper()
     print("Answers submitted successfully!")
     dashboard()
 
@@ -135,14 +135,20 @@ def timer_and_auto_submit():
     end_time = start_time + 1800  # 30 minutes
 
     for qid, question in questions.items():
+        if time.time() > end_time:
+            print("Time's up! Your exam has been submitted.")
+            break
         print("\nQuestion {}: {}".format(qid, question["question"]))
         for option in question["options"]:
             print(option)
         answer = input("Enter your answer (A, B, C, D): ")
-        selected_answers[qid] = answer
+        if time.time() > end_time:
+            print("Time's up! This answer was given after the time limit and was not recorded.")
+            break
+        selected_answers[qid] = answer.strip().upper()
         print("Answer submitted for Question {}".format(qid))
-
-    print("All questions answered. Your exam has been submitted.")
+    else:
+        print("All questions answered. Your exam has been submitted.")
     display_result()
     time.sleep(5)
     dashboard()
